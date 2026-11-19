@@ -1,7 +1,10 @@
-"""Local portfolio catalog and SQLite editor. No third-party packages."""
+"""Local portfolio catalog and SQLite editor with optional Pillow uploads."""
 import argparse
 from contextlib import closing
+from email import policy
+from email.parser import BytesParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import io
 import json
 from pathlib import Path
 import re
@@ -10,6 +13,8 @@ import sqlite3
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
+MAX_REQUEST = 64000
+COVER_ID = re.compile(r'[0-9a-f]{32}')
 FIELDS = {'title': 90, 'category': 40, 'summary': 200, 'description': 12000, 'cover': 2000, 'link': 2000}
 THEMES = ('orchard', 'afterhours', 'fieldnotes', 'monochrome')
 EXAMPLES = [
@@ -27,12 +32,36 @@ def init_db(db_path):
             link TEXT NOT NULL DEFAULT '', theme TEXT NOT NULL DEFAULT 'monochrome',
             published INTEGER NOT NULL DEFAULT 0, featured INTEGER NOT NULL DEFAULT 0)''')
         db.execute('CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY)')
+        db.execute('CREATE TABLE IF NOT EXISTS project_covers (project_id INTEGER PRIMARY KEY, key TEXT UNIQUE NOT NULL, image BLOB NOT NULL)')
         if db.execute("INSERT OR IGNORE INTO settings VALUES ('seeded')").rowcount:
             db.executemany('INSERT INTO projects (title,category,summary,description,theme,published,featured) VALUES (?,?,?,?,?,1,?)',
                            [(*project, int(i == 0)) for i, project in enumerate(EXAMPLES)])
 
 
-def handle_project(db, studio, pid, method, token, read_data):
+def encode_cover(data):
+    from PIL import Image, ImageOps
+    try:
+        with Image.open(io.BytesIO(data), formats=('JPEG', 'PNG', 'WEBP')) as source:
+            if source.width * source.height > 4_000_000 or getattr(source, 'is_animated', False):
+                raise ValueError('Choose a still image with no more than 4 megapixels.')
+            image = ImageOps.exif_transpose(source).convert('RGBA')
+            image.info.clear()
+            output = io.BytesIO()
+            image.save(output, 'WEBP', quality=88)
+            return output.getvalue()
+    except (OSError, SyntaxError, Image.DecompressionBombError) as exc:
+        raise ValueError('Choose a valid JPEG, PNG, or WebP image.') from exc
+
+
+def read_cover(db, key, studio):
+    if not COVER_ID.fullmatch(key):
+        return None
+    row = db.execute('SELECT image FROM project_covers JOIN projects ON projects.id=project_id WHERE key=?' +
+                     ('' if studio else ' AND published=1'), (key,)).fetchone()
+    return row[0] if row else None
+
+
+def handle_project(db, studio, pid, method, token, read_data, cover_file=None):
     if method == 'GET':
         if pid:
             row = db.execute('SELECT * FROM projects WHERE id=?' + ('' if studio else ' AND published=1'), (pid,)).fetchone()
@@ -42,6 +71,7 @@ def handle_project(db, studio, pid, method, token, read_data):
     if pid and not db.execute('SELECT 1 FROM projects WHERE id=?', (pid,)).fetchone():
         return 404, {'error':'Project not found.'}
     if method == 'DELETE':
+        db.execute('DELETE FROM project_covers WHERE project_id=?', (pid,))
         db.execute('DELETE FROM projects WHERE id=?', (pid,))
         return 200, {'id':int(pid)}
     data = read_data()
@@ -63,23 +93,49 @@ def handle_project(db, studio, pid, method, token, read_data):
     theme = data.get('theme', 'monochrome')
     if theme not in THEMES:
         raise ValueError('Choose a cover style.')
+    cover_slot = list(FIELDS).index('cover')
+    new_key = None
+    keep_cover = pid and data.get('keep_cover') is True and not values[cover_slot]
+    if cover_file is not None:
+        image = encode_cover(cover_file)
+        new_key = secrets.token_hex(16)
+        values[cover_slot] = f'/covers/{new_key}'
+    elif keep_cover:
+        existing = db.execute('SELECT key FROM project_covers WHERE project_id=?', (pid,)).fetchone()
+        if existing:
+            values[cover_slot] = f'/covers/{existing[0]}'
     values.extend((theme, int(data.get('published') is True), int(data.get('featured') is True)))
     columns = (*FIELDS, 'theme', 'published', 'featured')
     if pid:
         db.execute('UPDATE projects SET ' + ','.join(f'{column}=?' for column in columns) + ' WHERE id=?', (*values,pid))
-        return 200, {'id':int(pid)}
-    cursor = db.execute(f"INSERT INTO projects ({','.join(columns)}) VALUES ({','.join('?' for _ in columns)})", values)
-    return 201, {'id':cursor.lastrowid}
+        project_id, status = int(pid), 200
+    else:
+        cursor = db.execute(f"INSERT INTO projects ({','.join(columns)}) VALUES ({','.join('?' for _ in columns)})", values)
+        project_id, status = cursor.lastrowid, 201
+    if new_key:
+        db.execute('INSERT OR REPLACE INTO project_covers (project_id,key,image) VALUES (?,?,?)', (project_id, new_key, image))
+    elif not keep_cover:
+        db.execute('DELETE FROM project_covers WHERE project_id=?', (project_id,))
+    return status, {'id':project_id}
 
 def read_local_data(handler):
     size = int(handler.headers.get('Content-Length', '0'))
-    if not 0 < size <= 64000:
+    if not 0 < size <= MAX_REQUEST:
         raise ValueError('Invalid request size.')
     try:
-        data = json.loads(handler.rfile.read(size))
+        body = handler.rfile.read(size)
+        if handler.headers.get_content_type() == 'multipart/form-data':
+            content_type = handler.headers['Content-Type'].encode('ascii')
+            message = BytesParser(policy=policy.default).parsebytes(b'Content-Type: ' + content_type + bytes((13, 10, 13, 10)) + body)
+            parts = list(message.iter_parts())
+            fields = {part.get_param('name', header='Content-Disposition'): part.get_payload(decode=True) for part in parts}
+            if len(parts) != 2 or set(fields) != {'project', 'cover_file'}:
+                raise ValueError('Missing project or cover file.')
+            return json.loads(fields['project']), fields['cover_file']
+        return json.loads(body), None
     except (ValueError, UnicodeError):
         raise ValueError('Invalid project data.') from None
-    return data
+
 
 
 def create_server(db_path, port=8000):
@@ -135,6 +191,10 @@ def create_server(db_path, port=8000):
             if self.command == 'GET' and path in static:
                 name, mime = static[path]
                 return self.reply(200, (ROOT / name).read_bytes(), mime + '; charset=utf-8')
+            if self.command == 'GET' and path.startswith('/covers/'):
+                with closing(sqlite3.connect(db_path)) as db:
+                    image = read_cover(db, path.removeprefix('/covers/'), True)
+                return self.reply(200, image, 'image/webp') if image is not None else self.reply(404, {'error':'Cover not found.'})
             match = re.fullmatch(r'/api/(projects|studio)(?:/([0-9]{1,18}))?', path)
             if not match:
                 return self.reply(404, {'error':'Not found.'})
@@ -146,9 +206,10 @@ def create_server(db_path, port=8000):
                 if not ((self.command == 'POST' and not pid) or (self.command in ('PUT','DELETE') and pid)):
                     return self.reply(405, {'error':'Method not allowed.'})
             try:
+                data, cover_file = read_local_data(self) if self.command in {'POST', 'PUT'} else (None, None)
                 with closing(sqlite3.connect(db_path)) as db, db:
                     db.row_factory = sqlite3.Row
-                    status, response = handle_project(db, studio, pid, self.command, token, lambda: read_local_data(self))
+                    status, response = handle_project(db, studio, pid, self.command, token, lambda: data, cover_file)
             except ValueError as exc:
                 return self.reply(400, {'error':str(exc)})
             except sqlite3.Error:

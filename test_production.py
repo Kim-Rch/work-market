@@ -1,6 +1,10 @@
+import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
+
+from PIL import Image
 
 from werkzeug.security import generate_password_hash
 from production import create_app
@@ -54,6 +58,34 @@ class StudioLoginTest(unittest.TestCase):
             self.assertEqual(video.status_code, 206)
             self.assertEqual(video.mimetype, 'video/webm')
             self.assertEqual(video.get_data(), bytes.fromhex('1a45dfa3'))
+
+    def test_uploaded_cover_is_private_until_published_and_removed_with_project(self):
+        self.assertEqual(self.request('POST', '/api/studio', self.origin).status_code, 401)
+        self.assertEqual(self.login().status_code, 303)
+        headers = {'X-Market-Token': self.request('GET', '/api/studio').json['token']}
+        project = {'title':'Image test', 'category':'Websites', 'summary':'Video-free cover'}
+        def upload(content):
+            return self.request('POST', '/api/studio', self.origin, headers=headers.copy(),
+                                data={'project':json.dumps(project), 'cover_file':(content, 'cover.png')})
+        self.assertEqual(upload(io.BytesIO(b'<svg/>')).status_code, 400)
+        png = io.BytesIO()
+        Image.new('RGB', (16, 12), 'blue').save(png, 'PNG')
+        png.seek(0)
+        response = upload(png)
+        self.assertEqual(response.status_code, 201)
+        path = '/api/studio/' + str(response.json['id'])
+        cover = self.request('GET', path).json['cover']
+        self.assertTrue(cover.startswith('/covers/'))
+        self.assertEqual(self.request('GET', cover).mimetype, 'image/webp')
+        guest = self.app.test_client()
+        self.assertEqual(guest.get(cover, base_url=self.origin).status_code, 404)
+        project.update(published=True, keep_cover=True)
+        self.assertEqual(self.request('PUT', path, self.origin, headers=headers.copy(), json=project).status_code, 200)
+        public = guest.get(cover, base_url=self.origin)
+        self.assertEqual(public.status_code, 200)
+        self.assertEqual(Image.open(io.BytesIO(public.data)).size, (16, 12))
+        self.assertEqual(self.request('DELETE', path, self.origin, headers=headers.copy()).status_code, 200)
+        self.assertEqual(guest.get(cover, base_url=self.origin).status_code, 404)
 
     def test_public_catalog_and_private_endpoints(self):
         self.assertEqual(self.request('GET', '/').status_code, 200)

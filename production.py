@@ -9,10 +9,10 @@ import sqlite3
 import time
 from urllib.parse import urlsplit
 
-from flask import Flask, abort, jsonify, redirect, render_template, request, send_from_directory
+from flask import Flask, Response, abort, jsonify, redirect, render_template, request, send_from_directory
 from werkzeug.security import check_password_hash
 
-from market import ROOT, handle_project, init_db
+from market import MAX_REQUEST, ROOT, handle_project, init_db, read_cover
 
 COOKIE = '__Host-market_studio'
 SESSION_TTL = 8 * 60 * 60
@@ -29,7 +29,7 @@ def create_app(db_path, origin, username, password_hash):
     with closing(sqlite3.connect(db_path)) as db, db:
         db.execute('CREATE TABLE IF NOT EXISTS studio_sessions (digest TEXT PRIMARY KEY, csrf TEXT NOT NULL, expires INTEGER NOT NULL)')
     app = Flask(__name__, static_folder=None)
-    app.config.update(TRUSTED_HOSTS=[parsed.hostname], MAX_CONTENT_LENGTH=64000,
+    app.config.update(TRUSTED_HOSTS=[parsed.hostname], MAX_CONTENT_LENGTH=MAX_REQUEST,
                       MAX_FORM_MEMORY_SIZE=8192, MAX_FORM_PARTS=8)
 
     @app.after_request
@@ -73,6 +73,15 @@ def create_app(db_path, origin, username, password_hash):
             return redirect('/studio/login')
         return send_from_directory(ROOT, 'studio.html')
 
+    @app.get('/covers/<key>')
+    def cover(key):
+        studio = bool(current_session())
+        with closing(sqlite3.connect(db_path)) as db:
+            image = read_cover(db, key, studio)
+        if image is None:
+            abort(404)
+        return Response(image, mimetype='image/webp')
+
     @app.route('/studio/login', methods=['GET','POST'])
     def login():
         if request.method != 'POST':
@@ -113,14 +122,22 @@ def create_app(db_path, origin, username, password_hash):
     def project_response(studio, pid, csrf=''):
         if pid is not None and pid >= 10**18:
             abort(404)
-        def read_data():
-            if not request.is_json:
-                raise ValueError('Expected JSON project data.')
-            return request.get_json(silent=True)
         try:
+            data, image = None, None
+            if request.method in {'POST','PUT'}:
+                if request.mimetype == 'multipart/form-data':
+                    request.max_form_memory_size = MAX_REQUEST
+                    if set(request.form) != {'project'} or set(request.files) != {'cover_file'} or len(request.form.getlist('project')) != 1 or len(request.files.getlist('cover_file')) != 1:
+                        raise ValueError('Missing project or cover file.')
+                    data = json.loads(request.form['project'])
+                    image = request.files['cover_file'].read()
+                elif request.is_json:
+                    data = request.get_json(silent=True)
+                else:
+                    raise ValueError('Expected project data.')
             with closing(sqlite3.connect(db_path)) as db, db:
                 db.row_factory = sqlite3.Row
-                status, body = handle_project(db, studio, pid, 'GET' if request.method == 'HEAD' else request.method, csrf, read_data)
+                status, body = handle_project(db, studio, pid, 'GET' if request.method == 'HEAD' else request.method, csrf, lambda: data, image)
         except ValueError as exc:
             return jsonify(error=str(exc)), 400
         except sqlite3.Error:
