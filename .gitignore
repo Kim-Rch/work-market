@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+.studio-config.json
+*.sqlite*
+*.db
+*.db-*
+*.pem
+*.key
+node_modules/
+.release.*/
+.rollback.*/

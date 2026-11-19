@@ -1,0 +1,16 @@
+# Work Market on a Linux VPS
+
+## Continuous deployment
+
+Pushes to `main` run the test suite and deploy only if it passes. Pull requests run tests without deployment. GitHub Actions uses a dedicated SSH key restricted on the VPS to `deploy-work-market`, with no interactive shell or forwarding. Install `release_receiver.py` separately from the application release, e.g. at `~/.local/libexec/work-market-release.py`. The workflow needs `WORK_MARKET_DEPLOY_KEY` and `WORK_MARKET_KNOWN_HOSTS` as Actions secrets and `WORK_MARKET_VPS_HOST`, `WORK_MARKET_VPS_PORT`, and `WORK_MARKET_VPS_USER` as variables. Use the VPS host key already verified out of band.
+
+The receiver accepts only the runtime file allowlist, reloads Work Market gracefully, and restores the previous application files if live HTTPS checks fail. The database and Studio configuration are neither committed nor transferred. Apply content imports or dependency upgrades separately. The receiver runs as the Work Market service account; only trusted contributors should be allowed to push code to `main` or modify the workflow.
+
+## Manual setup
+
+1. Choose a domain/subdomain. In its DNS dashboard, point its A record to the VPS IPv4 address. Do not replace another site's record. Check the real DNS answer before continuing.
+2. Stage the application under `/opt/portfolio-market`, preserving `portfolio.sqlite3` and taking a SQLite backup. Keep this directory out of the document root. Check that the existing web server can add a separate site; do not replace active sites on ports 80/443. `market.py` remains a local-only preview and must not be proxied publicly.
+3. As the runtime account in `/opt/portfolio-market`, run `python3 -m venv .venv`, `.venv/bin/python -m pip install -r requirements-production.txt`, then `.venv/bin/python configure_studio.py .studio-config.json https://portfolio.example.com --db portfolio.sqlite3`. Replace the example domain. The prompt asks for a new, unique password. Keep the generated config and the SQLite database private. To rotate the Studio password, replace the config and clear `studio_sessions` during maintenance before restarting the service.
+4. Check that loopback port 17680 is free or change it in both configs. Review the user/path in `deploy/work-market.service`; install it under `/etc/systemd/system/`, then daemon-reload and enable/start only this service. Verify it responds to the canonical Host locally. Leave the Gunicorn port bound on loopback.
+5. Obtain and install a certificate using the existing site's ACME workflow. If using HTTP-01, provision an HTTP virtual host/challenge route first; the template assumes the certificate already exists and must not be enabled before issuance. On nginx, adapt `nginx.conf.example` and validate with `nginx -t` before reloading. Preserve the ACME renewal route if the deployment uses webroot renewal. If the server uses another proxy, configure equivalent canonical Host, trusted HTTPS forwarding, and login POST rate limiting. Apply only to the chosen hostname.
+6. Verify over HTTPS: `/` and `/api/projects` work without login; `/studio` redirects to `/studio/login`; `/api/studio` and `/api/studio/1` return 401 anonymously. Sign in in a browser, save a draft, publish it, and check that it appears only after publishing. Sign out and verify the API is locked again. Check certificate renewal.

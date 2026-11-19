@@ -1,0 +1,16 @@
+{
+  "name": "work-market-animation",
+  "private": true,
+  "scripts": {
+    "prestudio": "node prepare-art.mjs",
+    "studio": "remotion studio src.jsx",
+    "prerender": "node prepare-art.mjs",
+    "render": "remotion render src.jsx CatPop ../cat-pop.webm --codec=vp9 --image-format=png --pixel-format=yuv420p --concurrency=2 --crf=28"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.545",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.545"
+  }
+}
