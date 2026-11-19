@@ -58,7 +58,7 @@ const CatPop = () => {
     shoulderX: 237 + side * 32 * (2 - squash),
     shoulderY: y + 216 + (199 - 216) * squash,
   }));
-  return <AbsoluteFill style={{backgroundColor: '#f9e1e8'}}>
+  return <AbsoluteFill style={{backgroundColor: '#ffc447'}}>
     <svg viewBox="0 0 550 360" fill="none" width="100%" height="100%" stroke="#242021" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
       <defs>
         <clipPath id="box-mouth"><path d="M0 0H550V202H309L286 227 176 236 155 214H0Z" /></clipPath>

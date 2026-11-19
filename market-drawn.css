@@ -1,12 +1,12 @@
 /* Storefront-only theme; Studio uses the shared base stylesheet. */
 :root {
-  --paper: #fff9ee;
+  --paper: #fffdf7;
   --ink: #242021;
   --muted: #55464a;
   --line: #bcaa9e;
   --accent: #f8d885;
   --green: #483783;
-  --rose: #f9e1e8;
+  --hero: #ffc240; /* Match the encoded Remotion background. */
   --lavender: #e5ddfa;
   --display: 'Arial Black', 'Segoe UI Black', system-ui, sans-serif;
   --scribble: 'Segoe Print', 'Comic Sans MS', cursive;
@@ -34,17 +34,17 @@ nav a:hover {text-decoration-color:var(--green)}
 .outline,.pill,.search {border:1.5px solid var(--ink);border-radius:17px 21px 18px 20px;background:#fffdf7}
 .outline:hover,.pill:hover,.search:focus-within {border-color:var(--green);box-shadow:2px 2px 0 var(--green)}
 .pill.active,.outline[aria-pressed=true] {background:var(--lavender);box-shadow:2px 2px 0 var(--ink)}
-.market-hero {background:var(--rose);overflow:hidden;padding-bottom:calc(2vw + 3px)}
+.market-hero {background:var(--hero);overflow:hidden;padding-bottom:calc(2vw + 3px)}
 .intro {display:grid;grid-template-columns:minmax(0, .94fr) minmax(0, 1.06fr);gap:clamp(12px,3vw,48px);min-height:390px;padding:42px 0 max(37px, 2vw + 10px);border:0}
 .market-label {letter-spacing:.12em;color:var(--ink)}
 .market-label i {background:var(--green)}
 h1,h2 {font-weight:950;letter-spacing:-.055em}
 h1 {font-size:clamp(56px,6vw,81px);line-height:.89;margin:18px 0 24px}
 h1 em {position:relative;display:inline-block;color:var(--ink);font-weight:inherit;font-style:normal;white-space:nowrap;isolation:isolate}
-h1 svg {position:absolute;z-index:-1;bottom:-.10em;left:-.035em;width:108%;height:.22em;fill:none;stroke:#bd5586;stroke-width:4;stroke-linecap:round}
+h1 svg {position:absolute;z-index:-1;bottom:-.10em;left:-.035em;width:108%;height:.22em;fill:none;stroke:var(--green);stroke-width:4;stroke-linecap:round}
 .lede {max-width:36ch;line-height:1.45}
-.browse-link {display:inline-flex;align-items:center;gap:18px;min-height:44px;margin-top:20px;padding:8px 15px 8px 17px;border:1.5px solid var(--ink);border-radius:20px 19px 22px 17px;background:var(--accent);box-shadow:3px 3px 0 var(--ink);font-size:14px;font-weight:800}
-.browse-link:hover {background:#ffe8a8;transform:translateY(-2px);box-shadow:3px 5px 0 var(--ink)}
+.browse-link {display:inline-flex;align-items:center;gap:18px;min-height:44px;margin-top:20px;padding:8px 15px 8px 17px;border:1.5px solid var(--ink);border-radius:20px 19px 22px 17px;background:var(--green);color:var(--paper);box-shadow:3px 3px 0 var(--ink);font-size:14px;font-weight:800}
+.browse-link:hover {background:#352861;transform:translateY(-2px);box-shadow:3px 5px 0 var(--ink)}
 .market-figure {margin:0;position:relative}
 .market-mascots {display:block;width:100%;height:auto;max-width:550px;margin:auto}
 #cat-pop {position:absolute;inset:0;margin-inline:auto;width:100%;max-width:550px;height:100%;pointer-events:none}
