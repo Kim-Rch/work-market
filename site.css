@@ -125,6 +125,7 @@ h2 small{font-size:.5em;letter-spacing:-.02em}
 .piece:hover h2{color:var(--brass)}
 .piece:hover .art img{scale:1.04}
 .piece .group{margin-top:8px}
+.badge{position:absolute;top:12px;left:12px;padding:4px 12px;border-radius:99px;background:var(--brass);color:var(--ink);font-size:13px;font-weight:700;pointer-events:none}
 .gallery .lead{margin:0}
 
 /* Pinned wheel scene */

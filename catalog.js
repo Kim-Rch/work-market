@@ -54,5 +54,6 @@ addEventListener('popstate', () => { closing = false; showProject(); });
 
 const loaded = fetch('/api/projects').then(r => { if (!r.ok) throw Error(); return r.json(); }).then(data => { projects = data; }).catch(() => { loadError = true; }).then(() => {
   menu.hidden = !projects.length;
-  $('menu-list').replaceChildren(...projects.map(projectLink));
+  const picks = projects.filter(p => p.featured), all = el('a', 'All projects'); all.href = '/gallery';
+  $('menu-list').replaceChildren(...(picks.length ? picks : projects.slice(0, 6)).map(projectLink), all);
 });

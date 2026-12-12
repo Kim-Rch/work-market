@@ -67,7 +67,7 @@ function draw() {
     const button = document.createElement('button'); button.className = 'stock-item'; button.type = 'button';
     button.setAttribute('aria-pressed', p.id === selected);
     const title = document.createElement('strong'); title.textContent = p.title;
-    const meta = document.createElement('small'); meta.textContent = `${p.published ? 'Published' : 'Draft'} · ${p.category}`;
+    const meta = document.createElement('small'); meta.textContent = `${p.featured ? '★ Recommended · ' : ''}${p.published ? 'Published' : 'Draft'} · ${p.category}`;
     button.append(title, meta); button.onclick = () => { notice(''); choose(p); form.elements.title.focus(); }; $('list').append(button);
   }
   if (!projects.length) $('list').textContent = 'No listings yet.';

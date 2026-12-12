@@ -19,6 +19,7 @@ function piece(p) {
   const item = el('article', '', 'piece'), title = el('h2');
   title.append(projectLink(p));
   item.append(art(p), title, el('p', p.summary), el('p', labelOf(p), 'group'));
+  if (p.featured) item.append(el('span', 'Recommended', 'badge'));
   return item;
 }
 function buildTabs() {

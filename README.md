@@ -6,7 +6,7 @@ A marketplace-style portfolio with a local SQLite CMS. Install Pillow to enable 
 
 From this folder, run `uv run --no-project --with-requirements requirements-production.txt python market.py`. Open `http://127.0.0.1:8175/` for the storefront and `http://127.0.0.1:8175/studio` to manage listings. Keep port 8175 for this project's local preview; if the server needs a restart, restart it on the same port. Ctrl+C stops the server.
 
-The first run creates `portfolio.sqlite3` and adds three fictional projects. Edit or delete the samples in the studio, or create a new listing. Drafts stay out of the catalog. Publish to put a listing live on the local storefront; the featured checkbox moves it to the front. Select a JPG, PNG, or WebP file under 20 MB in Studio to upload a cover; the browser optimizes it for the catalog and the server stores it in SQLite. You can also use a direct HTTPS image URL or a built-in cover style.
+The first run creates `portfolio.sqlite3` and adds three fictional projects. Edit or delete the samples in the studio, or create a new listing. Drafts stay out of the catalog. Publish to put a listing live on the local storefront; **Recommend on the home page** gives it a large spot on the home page and a badge in the gallery. With nothing recommended, the home page shows the six newest projects. Select a JPG, PNG, or WebP file under 20 MB in Studio to upload a cover; the browser optimizes it for the catalog and the server stores it in SQLite. You can also use a direct HTTPS image URL or a built-in cover style.
 
 Edit `index.html` to personalize the name and About text. Back up `portfolio.sqlite3` with the server stopped to keep your content. For the local-only integration test, use `python3 -m unittest test_market -v`.
 

@@ -23,14 +23,18 @@ function row(p) {
   return item;
 }
 function render() {
-  const groups = ['All', ...WORK_GROUPS].filter(g => g === 'All' || projects.some(p => groupOf(p) === g));
+  // The home page shows what Studio marks as recommended, or the newest few while nothing is marked.
+  const picks = projects.filter(p => p.featured), shown = picks.length ? picks : projects.slice(0, 6);
+  $('work-title').textContent = picks.length ? 'Recommended' : 'Work';
+  $('all-work').textContent = projects.length > 1 ? `See all ${projects.length} projects` : 'See all work';
+  const groups = ['All', ...WORK_GROUPS].filter(g => g === 'All' || shown.some(p => groupOf(p) === g));
   $('filters').hidden = groups.length < 3; // one category needs no filter
   $('filters').replaceChildren(...groups.map(g => {
     const button = el('button', g); button.type = 'button'; button.setAttribute('aria-pressed', g === filter);
     button.onclick = () => { filter = g; render(); [...$('filters').children].find(b => b.textContent === g).focus(); };
     return button;
   }));
-  $('rows').replaceChildren(...projects.filter(p => filter === 'All' || groupOf(p) === filter).map(row));
+  $('rows').replaceChildren(...shown.filter(p => filter === 'All' || groupOf(p) === filter).map(row));
   $('rows').querySelectorAll('.reveal').forEach(reveal);
   $('status').hidden = projects.length > 0;
   $('status').textContent = loadError ? 'The projects couldn’t load. Refresh to try again.' : 'No projects published yet.';
