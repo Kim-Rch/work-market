@@ -1,69 +1,89 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Browse a collection of design, web projects and little experiments."><title>Work Market — A portfolio in stock</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/market-drawn.css"><script src="/shop.js" defer></script></head>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Websites, Stardew Valley mods and UI/UX case studies by one adaptable maker.">
+<title>Work Market: whatever it is, I adapt</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="/source-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<script src="/wheel.js" defer></script><script src="/motion.js" defer></script><script src="/works.js" defer></script><script src="/catalog.js" defer></script><script src="/shop.js" defer></script>
+</head>
 <body>
-<header class="market-header"><div class="shell top"><a class="wordmark" href="/"><span class="logo" aria-hidden="true">✳</span> Work Market<span class="dot">.</span></a><nav aria-label="Main"><a href="/#catalog">Browse</a><a href="/#about">About</a><button id="shortlist" class="outline" aria-pressed="false"><span class="heart-icon" aria-hidden="true">♡</span> <span>Shortlist</span> <b id="saved-count">0</b></button></nav></div></header>
+<header class="top">
+  <nav class="nav" aria-label="Main">
+    <a href="/#work">Work</a>
+    <div class="menu"><button type="button" aria-expanded="false" aria-controls="menu-list">Projects</button><div id="menu-list" class="menu-list"></div></div>
+    <a href="/#range">Range</a>
+  </nav>
+  <a class="brand" href="/"><svg id="mark" viewBox="-14 -14 28 28" aria-hidden="true"><g fill="none" stroke="currentColor"><circle r="8.2" stroke-width="2.2"/><circle r="2.4" stroke-width="1.4"/><path stroke-width="1" d="M2.6 0.0L7.4 0.0M1.8 1.8L5.2 5.2M0.0 2.6L0.0 7.4M-1.8 1.8L-5.2 5.2M-2.6 0.0L-7.4 0.0M-1.8 -1.8L-5.2 -5.2M-0.0 -2.6L-0.0 -7.4M1.8 -1.8L5.2 -5.2"/></g><path fill="currentColor" d="M9.4 0.0L10.9 1.6L14.0 0.0L10.9 -1.6ZM6.6 6.6L6.5 8.9L9.9 9.9L8.9 6.5ZM0.0 9.4L-1.6 10.9L0.0 14.0L1.6 10.9ZM-6.6 6.6L-8.9 6.5L-9.9 9.9L-6.5 8.9ZM-9.4 0.0L-10.9 -1.6L-14.0 0.0L-10.9 1.6ZM-6.6 -6.6L-6.5 -8.9L-9.9 -9.9L-8.9 -6.5ZM-0.0 -9.4L1.6 -10.9L-0.0 -14.0L-1.6 -10.9ZM6.6 -6.6L8.9 -6.5L9.9 -9.9L6.5 -8.9Z"/></svg>Work Market</a>
+  <nav class="nav end" aria-label="More"><a href="/#approach">Approach</a><a href="/#about">Why the wheel</a><a class="button" href="https://github.com/Kim-Rch" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
+</header>
 <main>
-<section class="market-hero" aria-labelledby="market-title">
-  <div class="shell intro">
-    <div><p class="label market-label"><i aria-hidden="true"></i> THE INDEPENDENT PROJECT SHOP</p>
-      <h1 id="market-title">GOOD WORK.<br><em>IN STOCK.<svg viewBox="0 0 280 22" preserveAspectRatio="none" aria-hidden="true"><path d="M5 17Q107-4 274 7M116 15q82-7 148 0"/></svg></em></h1>
-      <p class="lede">A small shop full of things I’ve made: websites, identities, and ideas I wanted to see through.</p>
-      <a class="browse-link" href="#catalog">Browse the shelves <span aria-hidden="true">↘</span></a>
-    </div>
-    <figure class="market-figure">
-      <svg class="market-mascots" viewBox="0 0 550 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path fill="#c9bef5" d="M61 252C49 207 64 176 95 143c31-32 44-57 85-67 52-13 83 15 112 2 46-21 94-15 122 17 19 21 21 65 44 86 25 23 33 70-6 104-38 34-107 39-195 28-77-10-175 19-196-61Z"/>
-        <g stroke="#242021" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-          <path fill="#f7d56e" d="M347 52c2 16 4 24 18 28-12 2-17 7-20 23-2-15-6-22-19-25 13-2 18-9 21-26Z"/>
-          <path fill="#e89aba" stroke="none" d="M88 117c-22-13-39-33-27-41 11-7 23 4 27 14 1-15 11-29 21-23 12 7-1 32-21 50Z"/>
-          <path d="m89 55 1-14m-21 23-8-10m54 4 10-9M467 82l12-7m-9 26 15 2m-21-37 2-13M33 219l13 2m-6 19 12-6m-9-37 10 10"/>
-          <path fill="#fff9ed" d="M495 142c2 13 5 17 16 20-12 2-15 7-18 17-2-11-6-15-16-18 10-1 15-7 18-19Z"/>
-          <path d="M86 316c45 1 87 0 117-1m13 7c41 0 81-3 116-1m30-6 84 2" stroke-width="2.5"/>
-          <!-- Coffee mug -->
-          <path d="M107 274q-11 18-21 17m46-15q0 16 10 23"/>
-          <path fill="#f6ca71" d="M148 231c9-12 23-8 25 3s-3 28-24 29l1-11c10 0 15-11 13-15-2-3-8-2-13 3Z"/>
-          <path fill="#f6ca71" d="M70 219q35-12 82-2l-5 51q-2 15-36 15-33-1-37-12Z"/>
-          <path fill="#fff9ed" d="M70 219c0-15 80-17 82-2 2 14-80 18-82 2Z"/>
-          <path fill="#242021" stroke="none" d="M81 220c8-8 52-10 61-2-13 7-45 8-61 2Z"/>
-          <path d="M97 203c-11-11 13-12 9-25m17 23q-7-6 2-16M88 250q5-7 10-1m18-1q5-7 11-1m-23 9q4 6 9 0" stroke-width="3"/>
-          <!-- Cat in a cardboard box -->
-          <path fill="#242021" d="M284 204c25-22 67 2 69-28 2-16-2-27 9-30 16-5 26 33 12 53-12 20-29 22-58 27Z"/>
-          <path fill="#242021" d="M179 202c-11-14-13-34-5-49l-3-36c0-6 4-8 9-4l31 24c18-10 39-11 55-3l24-30c5-6 10-4 10 4l2 44c13 18 14 37 3 51-18 25-104 27-126-1Z"/>
-          <path fill="#e89aba" stroke="none" d="m181 123 21 18-19 7Zm108-8-17 23 19 8ZM228 178q7-5 15-1l-7 7Z"/>
-          <path fill="#fff9ed" stroke="none" d="M189 168q18-17 36 1-16 14-36-1Zm57-2q17-18 35-2-18 16-35 2Z"/>
-          <path d="m207 164 1 9m55-12v9" stroke-width="5"/>
-          <path d="M225 187q7 7 11-3 6 9 12 1m-43 1-11 1m-1 8 11-3m62-9 10-2m-9 8 11 1" stroke="#fff9ed" stroke-width="2.3"/>
-          <!-- Box back -->
-          <path fill="#dca875" d="m158 233 36-29 103-5 36 27-32 26-101 3Z"/>
-          <!-- Box front -->
-          <path fill="#edbc84" d="m172 236 113-9 39 3-10 67-34 14-97-8Z"/>
-          <path fill="#dca875" d="m280 311 7-74 37-7-10 67Z"/>
-          <path fill="#f8d1a0" d="m172 236 113-9-16 29-111 5Zm113-9 39 3 17 20-43 9Z"/>
-          <!-- Cat paws -->
-          <path fill="#242021" d="M192 212c7-8 24-4 31 5 4 5 0 10-6 11-12 3-32-1-25-16Zm66 2c5-9 21-15 30-8 9 7-6 15-17 19-8 3-17-3-13-11Z"/>
-          <path d="m201 217 2 6m6-8 2 7m62-9 3 5m3-8 3 5" stroke="#fff9ed" stroke-width="2"/>
-          <!-- Box label -->
-          <path fill="#fff9ed" d="m214 270 42 1-1 22-43-1Z" stroke-width="2.6"/>
-          <path d="m221 277 25 1m-24 6 17 1" stroke-width="2"/>
-          <!-- Price tag -->
-          <path d="M408 191c8-30 41-42 36-15-4 17-26 10-15-8 7-13 27-13 33-8" stroke-width="3"/>
-          <path d="M374 282q-7 14-21 11m55-2q6 15 16 17m9-62q15 3 21-14"/>
-          <path fill="#f8aeca" d="m386 193 34-6 23 27-16 80-66-12 13-73Z"/>
-          <path fill="#fff9ed" d="M401 205c0-7 11-8 12-1 1 8-11 9-12 1Z" stroke-width="2.8"/>
-          <path d="M382 236q5-8 10-1m16 2q6-8 11-1m-30 12 17 2q-11 15-17-2Z" stroke-width="3"/>
-          <path d="m376 251 6 2m32 4 6-1" stroke="#a03863" stroke-width="2.6"/>
-        </g>
-      </svg>
-      <video id="cat-pop" data-src="/cat-pop.webm" muted playsinline preload="none" aria-hidden="true" hidden></video>
-      <figcaption><span id="crew-caption">← Meet the shop crew</span><button type="button" id="replay-cat" aria-label="Replay cat animation" hidden>↻ Replay</button></figcaption>
-    </figure>
+<section class="hero">
+  <canvas id="hero-wheel" aria-hidden="true"></canvas>
+  <div class="hero-text">
+    <h1 class="reveal" aria-live="polite"><span id="ask">Something new?</span> <span>I <em>adapt.</em></span></h1>
+    <p class="lead reveal">I make websites, Stardew Valley mods and UI/UX case studies. Every new problem turns the wheel one more notch.</p>
+    <div class="actions"><a class="button quiet" href="/#work">See the work</a><button type="button" id="turn" class="button quiet">Turn the wheel</button></div>
+    <svg class="chevrons" viewBox="0 0 12 26" aria-hidden="true"><path d="M1 1h10L6 6Z"/><path d="M1 10h10l-5 5Z"/><path d="M1 19h10l-5 5Z"/></svg>
   </div>
-  <div class="market-ribbon" aria-hidden="true"><span>MADE TO BROWSE ✦ GOOD WORK ✦ NOT FOR SALE ✦ JUST LOOKING? ✦ </span><span>MADE TO BROWSE ✦ GOOD WORK ✦ NOT FOR SALE ✦ JUST LOOKING? ✦ </span><span>MADE TO BROWSE ✦ GOOD WORK ✦ NOT FOR SALE ✦ JUST LOOKING? ✦</span></div>
 </section>
-<div class="shell">
-<section id="catalog" tabindex="-1" aria-labelledby="catalog-title"><div class="section-head"><div><p class="label section-kicker">THE CATALOG</p><h2 id="catalog-title">The shelves<span class="dot">.</span></h2></div><p id="count" class="label" role="status">Loading listings…</p></div><div class="tools"><div id="filters" aria-label="Project categories"></div><label class="search"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M16 16l5 5M17 10c0 4-3 7-7 7S3 14 3 10s3-7 7-7 7 3 7 7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="search" type="search" placeholder="Find a project…" aria-label="Find a project"></label></div><div id="grid" class="grid"></div><p id="empty" hidden></p><noscript><p>Enable JavaScript to browse the projects.</p></noscript></section>
-<section class="about" id="about" tabindex="-1"><div><p class="label section-kicker">BEHIND THE COUNTER</p><h2>Made, not stocked.</h2><p>Work Market is a portfolio dressed up as a shop. Each listing opens a case study, and the shortlist is just a way to keep your favorites handy.</p></div><svg class="counter-stamp" viewBox="0 0 150 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path fill="#f8d885" d="M35 35q2-14 15-14h55q15 0 15 14v44q0 13-14 14H49q-15 0-15-14Z"/><path fill="#fff9ed" d="M82 32c-18-4-26 8-21 19 5 10 26 25 26 25s23-26 18-38c-5-12-17-9-23-6Z"/><path d="m20 34-12-6m12 21-15 3m119 36 13 8m-19 1 5 13m-79-28q35 4 65-1"/></g></svg></section>
-</div></main>
-<footer class="shell foot"><span>✳ Work Market</span><span>JUST LOOKING? THAT’S THE POINT.</span></footer>
-<dialog id="detail" aria-labelledby="detail-title"><div class="dialog-body"><button class="outline close" aria-label="Close project" id="close-detail">×</button><div id="detail-art"></div><p id="detail-category" class="label"></p><h2 id="detail-title"></h2><p id="detail-summary" class="detail-summary"></p><p id="detail-description" class="case-copy"></p><a class="pill active" id="detail-link" target="_blank" rel="noopener noreferrer" hidden>Visit project ↗</a></div></dialog>
+
+<section id="work" tabindex="-1" aria-labelledby="work-title">
+  <div class="work-head"><h2 id="work-title" class="reveal">Work</h2><div id="filters" class="filters" role="group" aria-label="Filter projects" hidden></div></div>
+  <p id="status" role="status">Loading projects…</p>
+  <div id="rows"></div>
+  <p class="all-work"><a class="button quiet" href="/gallery">See all work</a></p>
+  <noscript><p>Enable JavaScript to see the projects.</p></noscript>
+</section>
+
+<section id="range" class="center" tabindex="-1" aria-labelledby="range-title">
+  <h2 id="range-title" class="reveal">New problems <small>demand</small> new tools</h2>
+  <p class="lead reveal">A storefront, a C# mod and a design case study have almost nothing in common. That is the fun part. I pick up whatever the project calls for.</p>
+  <a class="button light" href="/#work">See the work</a>
+  <div class="columns">
+    <div><h3>Websites</h3><ul><li><a href="/gallery/Landing-Page">Landing pages</a></li><li><a href="/gallery/Web-Design">Web design</a></li><li><a href="/gallery/Company-Profile">Company profiles</a></li><li><a href="/gallery/Online-Store">Online stores</a></li><li><a href="/gallery/Web-App">Web apps</a></li></ul></div>
+    <div><h3>UI/UX</h3><ul><li><a href="/gallery/Case-Study">Case studies</a></li><li><a href="/gallery/Redesign">Redesigns</a></li><li><a href="/gallery/Design-Gallery">Design gallery</a></li></ul></div>
+    <div><h3>Other projects</h3><ul><li><a href="/gallery/Game-Mod">Game mods</a></li><li><a href="/gallery/Random-Tool">Random tools</a></li><li><a href="/gallery/Hobby-Project">Hobby projects</a></li><li><a href="/gallery/Graphic-Design">Graphic design</a></li></ul></div>
+    <div><h3>Something new</h3><ul><li>Never been done before?</li><li>No template for it?</li><li>Good. Bring that one.</li></ul></div>
+  </div>
+</section>
+
+<section id="scene" class="scene" aria-label="The wheel">
+  <div class="scene-pin"><div class="scene-panel"><canvas id="scene-wheel" aria-hidden="true"></canvas><p id="scene-words">Whatever hits it, the wheel turns. Then it has already adapted.</p></div></div>
+</section>
+
+<section id="details" class="center" aria-labelledby="details-title" hidden>
+  <h2 id="details-title" class="reveal">Proof <small>in the</small> projects</h2>
+  <div id="slide" class="slide" aria-live="polite"><p id="slide-text" class="lead"></p><p id="slide-title"></p><p id="slide-group" class="group"></p></div>
+  <div class="slide-nav"><button type="button" id="slide-prev" aria-label="Previous project"><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 2 8l6 6"/></svg></button><div id="slide-dots" class="dots" aria-hidden="true"></div><button type="button" id="slide-next" aria-label="Next project"><svg viewBox="0 0 10 16" aria-hidden="true"><path d="m2 2 6 6-6 6"/></svg></button></div>
+</section>
+
+<section id="approach" class="stack" tabindex="-1" aria-label="Approach">
+  <div class="card brass"><h3>Take the hit</h3><p>The brief, the weird bug, the tool I have never opened. It lands first.</p></div>
+  <div class="card bone"><h3>Turn the wheel</h3><p>Learn what this problem needs, and drop what worked last time if it doesn’t fit.</p></div>
+  <div class="card wine"><h3>Adapt</h3><p>Build it, break it, build it better, until it holds up.</p></div>
+  <div class="card plum"><h3>Ready for the next one</h3><p>Whatever I learned stays. The same hit never works twice.</p></div>
+</section>
+
+<section id="about" class="center" tabindex="-1" aria-labelledby="about-title">
+  <h2 id="about-title" class="reveal">Why <small>the</small> wheel</h2>
+  <p class="lead reveal">It belongs to Mahoraga, the shikigami from Jujutsu Kaisen, who adapts to anything that hits it. That’s how I like to work.</p>
+  <a class="button light" href="https://github.com/Kim-Rch" target="_blank" rel="noopener noreferrer">Find me on GitHub</a>
+  <div id="floats" class="floats" aria-hidden="true"></div>
+</section>
+</main>
+<footer>
+  <canvas id="foot-wheel" aria-hidden="true"></canvas>
+  <div class="foot-info">
+    <div><p>The wheel stands for adaptability: take on the unfamiliar thing, learn it, and come out better at it.</p><a class="serif-link" href="https://github.com/Kim-Rch" target="_blank" rel="noopener noreferrer">What’s next? I’ll adapt.</a></div>
+    <nav aria-label="Footer"><a href="/#work">Work</a><a href="/#range">Range</a><a href="/#approach">Approach</a><a href="/#about">Why the wheel</a><a href="https://github.com/Kim-Rch" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
+  </div>
+  <p class="wordmark" aria-hidden="true">Work Market</p>
+  <ul id="index" class="index" aria-label="All projects"></ul>
+  <p class="legal">© 2026 Work Market. Mahoraga and Jujutsu Kaisen belong to Gege Akutami and Shueisha.</p>
+</footer>
+<img id="peek" class="peek" alt="" hidden>
+<dialog id="detail" aria-labelledby="detail-title"><button class="button quiet" id="close-detail">Close</button><div id="detail-art"></div><p id="detail-category" class="group"></p><h2 id="detail-title"></h2><p id="detail-summary" class="big"></p><p id="detail-description"></p><a class="button" id="detail-link" target="_blank" rel="noopener noreferrer" hidden>Visit project</a></dialog>
 </body></html>

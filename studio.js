@@ -1,6 +1,11 @@
 const $ = id => document.getElementById(id);
 const form = $('editor');
 const fields = ['title','category','summary','description','cover','link','theme'];
+for (const group of WORK_GROUPS) {
+  const options = document.createElement('optgroup'); options.label = group;
+  options.append(...WORKS.filter(work => work.group === group).map(work => new Option(work.label)));
+  form.elements.category.append(options);
+}
 let projects = [], token = '', selected = null, busy = false, uploadedCover = false;
 const notice = text => { $('notice').textContent = text; };
 async function api(path = '', method = 'GET', data) {
@@ -45,6 +50,7 @@ function choose(p) {
   selected = p?.id ?? null;
   form.reset();
   for (const key of fields) form.elements[key].value = p?.[key] ?? (key === 'theme' ? 'monochrome' : '');
+  if (p) form.elements.category.value = workFor(p.category)?.label ?? ''; // older names move to the new list on save
   uploadedCover = p?.cover?.startsWith('/covers/') ?? false;
   $('uploaded-cover').hidden = !uploadedCover;
   if (uploadedCover) {

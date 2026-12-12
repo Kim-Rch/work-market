@@ -15,8 +15,10 @@ ROOT = Path('/opt/portfolio-market')
 HOST = 'portfolio.rachman.my.id'
 SERVICE = 'work-market.service'
 MAX_BYTES = 8 * 1024 * 1024
-FILES = ('market.py', 'production.py', 'style.css', 'market-drawn.css', 'shop.js',
-         'studio.html', 'studio.js', 'templates/studio_login.html', 'cat-pop.webm', 'index.html')
+FILES = ('market.py', 'production.py', 'style.css', 'site.css', 'shop.js', 'wheel.js', 'motion.js',
+         'works.js', 'catalog.js', 'gallery.js', 'gallery.html',
+         'studio.html', 'studio.js', 'templates/studio_login.html', 'index.html',
+         'source-serif.woff2', 'manrope.woff2')
 
 
 def unpack(payload, directory):
@@ -57,7 +59,7 @@ def verify(contents):
     base = 'https://' + HOST
     for _ in range(12):
         try:
-            for name in ('index.html', 'market-drawn.css', 'shop.js', 'cat-pop.webm'):
+            for name in ('index.html', 'site.css', 'shop.js', 'wheel.js', 'motion.js', 'works.js', 'catalog.js', 'gallery.js'):
                 route = '/' if name == 'index.html' else '/' + name
                 with urlopen(Request(base + route, headers={'Cache-Control':'no-cache'}), timeout=4) as response:
                     if response.read() != contents[name]:

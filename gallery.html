@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Browse every project by kind of work: websites, UI/UX and other projects.">
+<title>Gallery: Work Market</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="/source-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<script src="/wheel.js" defer></script><script src="/motion.js" defer></script><script src="/works.js" defer></script><script src="/catalog.js" defer></script><script src="/gallery.js" defer></script>
+</head>
+<body class="gallery-page">
+<header class="top">
+  <nav class="nav" aria-label="Main">
+    <a href="/#work">Work</a>
+    <div class="menu"><button type="button" aria-expanded="false" aria-controls="menu-list">Projects</button><div id="menu-list" class="menu-list"></div></div>
+    <a href="/#range">Range</a>
+  </nav>
+  <a class="brand" href="/"><svg id="mark" viewBox="-14 -14 28 28" aria-hidden="true"><g fill="none" stroke="currentColor"><circle r="8.2" stroke-width="2.2"/><circle r="2.4" stroke-width="1.4"/><path stroke-width="1" d="M2.6 0.0L7.4 0.0M1.8 1.8L5.2 5.2M0.0 2.6L0.0 7.4M-1.8 1.8L-5.2 5.2M-2.6 0.0L-7.4 0.0M-1.8 -1.8L-5.2 -5.2M-0.0 -2.6L-0.0 -7.4M1.8 -1.8L5.2 -5.2"/></g><path fill="currentColor" d="M9.4 0.0L10.9 1.6L14.0 0.0L10.9 -1.6ZM6.6 6.6L6.5 8.9L9.9 9.9L8.9 6.5ZM0.0 9.4L-1.6 10.9L0.0 14.0L1.6 10.9ZM-6.6 6.6L-8.9 6.5L-9.9 9.9L-6.5 8.9ZM-9.4 0.0L-10.9 -1.6L-14.0 0.0L-10.9 1.6ZM-6.6 -6.6L-6.5 -8.9L-9.9 -9.9L-8.9 -6.5ZM-0.0 -9.4L1.6 -10.9L-0.0 -14.0L-1.6 -10.9ZM6.6 -6.6L8.9 -6.5L9.9 -9.9L6.5 -8.9Z"/></svg>Work Market</a>
+  <nav class="nav end" aria-label="More"><a href="/#approach">Approach</a><a href="/#about">Why the wheel</a><a class="button" href="https://github.com/Kim-Rch" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
+</header>
+<main class="gallery">
+  <nav id="tabs" class="tabs" aria-label="Kinds of work"></nav>
+  <div id="gallery-main">
+    <div class="gallery-head"><h1 id="gallery-title">Gallery</h1><p id="gallery-count" class="group" role="status"></p></div>
+    <p id="status" class="lead">Loading projects…</p>
+    <div id="pieces" class="pieces" tabindex="0" role="region" aria-label="Projects"></div>
+  </div>
+  <div class="dial" aria-hidden="true"><canvas id="gallery-wheel"></canvas></div>
+</main>
+<dialog id="detail" aria-labelledby="detail-title"><button class="button quiet" id="close-detail">Close</button><div id="detail-art"></div><p id="detail-category" class="group"></p><h2 id="detail-title"></h2><p id="detail-summary" class="big"></p><p id="detail-description"></p><a class="button" id="detail-link" target="_blank" rel="noopener noreferrer" hidden>Visit project</a></dialog>
+</body></html>

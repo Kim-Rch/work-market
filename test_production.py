@@ -1,3 +1,4 @@
+import re
 import io
 import json
 import tempfile
@@ -33,31 +34,30 @@ class StudioLoginTest(unittest.TestCase):
     def login(self):
         return self.request('POST', '/studio/login', self.origin, data={'username':'owner', 'password':self.password})
 
-    def test_illustrated_storefront_uses_local_theme_without_restyling_studio(self):
+    def test_storefront_assets_are_served_without_restyling_studio(self):
         for path in ('/', '/projects/1'):
             html = self.request('GET', path).get_data(as_text=True)
-            self.assertIn('href="/market-drawn.css"', html)
-            self.assertIn('class="market-mascots"', html)
-        css = self.request('GET', '/market-drawn.css')
-        self.assertEqual(css.status_code, 200)
-        self.assertEqual(css.mimetype, 'text/css')
-        css.close()
+            for asset in ('/site.css', '/wheel.js', '/motion.js', '/shop.js'):
+                self.assertIn(f'"{asset}"', html)
+        for asset in ('/site.css', '/wheel.js', '/motion.js', '/works.js', '/catalog.js', '/gallery.js', '/source-serif.woff2', '/manrope.woff2'):
+            with self.request('GET', asset) as response:
+                self.assertEqual(response.status_code, 200, asset)
         login = self.request('GET', '/studio/login').get_data(as_text=True)
-        self.assertNotIn('/market-drawn.css', login)
+        self.assertNotIn('/site.css', login)
         self.assertEqual(self.login().status_code, 303)
         studio = self.request('GET', '/studio').get_data(as_text=True)
-        self.assertNotIn('/market-drawn.css', studio)
+        self.assertNotIn('/site.css', studio)
 
-    def test_cat_animation_is_available_on_the_storefront(self):
-        with self.request('GET', '/') as page:
-            html = page.get_data(as_text=True)
-            self.assertIn('data-src="/cat-pop.webm"', html)
-            self.assertIn('class="market-mascots"', html)
-            self.assertIn('id="replay-cat"', html)
-        with self.request('GET', '/cat-pop.webm', headers={'Range': 'bytes=0-3'}) as video:
-            self.assertEqual(video.status_code, 206)
-            self.assertEqual(video.mimetype, 'video/webm')
-            self.assertEqual(video.get_data(), bytes.fromhex('1a45dfa3'))
+    def test_every_kind_of_work_has_a_linked_gallery_page(self):
+        with self.request('GET', '/works.js') as response:
+            slugs = re.findall(r"slug: '([^']+)'", response.get_data(as_text=True))
+        self.assertTrue(slugs)
+        home = self.request('GET', '/').get_data(as_text=True)
+        self.assertEqual(re.findall(r'href="/gallery/([^"]+)"', home), slugs)
+        for path in ('/gallery', *(f'/gallery/{slug}' for slug in slugs)):
+            page = self.request('GET', path)
+            self.assertEqual(page.status_code, 200, path)
+            self.assertIn('id="pieces"', page.get_data(as_text=True))
 
     def test_uploaded_cover_is_private_until_published_and_removed_with_project(self):
         self.assertEqual(self.request('POST', '/api/studio', self.origin).status_code, 401)

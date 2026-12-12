@@ -169,25 +169,15 @@ def create_server(db_path, port=8000):
                 return self.reply(403, {'error':'Use the local preview address.'})
             static = {'/': ('index.html','text/html'), '/studio': ('studio.html','text/html'),
                       '/style.css': ('style.css','text/css'), '/shop.js': ('shop.js','text/javascript'),
-                      '/studio.js': ('studio.js','text/javascript'),
-                      '/market-drawn.css': ('market-drawn.css','text/css')}
-            if self.command == 'GET' and path == '/cat-pop.webm':
-                try:
-                    video = (ROOT / 'cat-pop.webm').read_bytes()
-                except FileNotFoundError:
-                    return self.reply(404, {'error':'Animation not rendered.'})
-                size = len(video)
-                headers = [('Accept-Ranges', 'bytes')]
-                byte_range = re.fullmatch(r'bytes=([0-9]{1,18})-([0-9]{0,18})', self.headers.get('Range', ''))
-                if byte_range:
-                    first, last = byte_range.groups()
-                    first, last = int(first), min(int(last) if last else size - 1, size - 1)
-                    if first > last:
-                        return self.reply(416, b'', 'video/webm', headers + [('Content-Range', f'bytes */{size}')])
-                    return self.reply(206, video[first:last+1], 'video/webm', headers + [('Content-Range', f'bytes {first}-{last}/{size}')])
-                return self.reply(200, video, 'video/webm', headers)
+                      '/studio.js': ('studio.js','text/javascript'), '/wheel.js': ('wheel.js','text/javascript'), '/motion.js': ('motion.js','text/javascript'),
+                      '/works.js': ('works.js','text/javascript'), '/catalog.js': ('catalog.js','text/javascript'),
+                      '/gallery.js': ('gallery.js','text/javascript'), '/gallery': ('gallery.html','text/html'),
+                      '/source-serif.woff2': ('source-serif.woff2','font/woff2'), '/manrope.woff2': ('manrope.woff2','font/woff2'),
+                      '/site.css': ('site.css','text/css')}
             if self.command == 'GET' and re.fullmatch(r'/projects/[0-9]{1,18}', path):
                 path = '/'
+            if self.command == 'GET' and re.fullmatch(r'/gallery/[^/]+', path):
+                path = '/gallery'
             if self.command == 'GET' and path in static:
                 name, mime = static[path]
                 return self.reply(200, (ROOT / name).read_bytes(), mime + '; charset=utf-8')

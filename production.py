@@ -61,9 +61,14 @@ def create_app(db_path, origin, username, password_hash):
     def storefront(pid=None):
         return send_from_directory(ROOT, 'index.html')
 
+    @app.get('/gallery')
+    @app.get('/gallery/<slug>')
+    def gallery(slug=None):
+        return send_from_directory(ROOT, 'gallery.html')
+
     @app.get('/<asset>')
     def assets(asset):
-        if asset not in {'style.css', 'market-drawn.css', 'shop.js', 'studio.js', 'cat-pop.webm'}:
+        if asset not in {'style.css', 'site.css', 'shop.js', 'wheel.js', 'motion.js', 'works.js', 'catalog.js', 'gallery.js', 'studio.js', 'source-serif.woff2', 'manrope.woff2'}:
             abort(404)
         return send_from_directory(ROOT, asset)
 

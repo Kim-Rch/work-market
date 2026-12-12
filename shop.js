@@ -1,139 +1,71 @@
-const $ = id => document.getElementById(id);
-const el = (tag, text, cls) => { const node = document.createElement(tag); if (text) node.textContent = text; if (cls) node.className = cls; return node; };
-let projects = [], category = '', savedOnly = false, ready = false, loadError = false;
-const gamesCategory = 'Games Mod';
-let saved = new Set();
-try { const value = JSON.parse(localStorage.getItem('market-shortlist') || '[]'); if (Array.isArray(value)) saved = new Set(value); } catch {}
-const revealMotion = matchMedia('(prefers-reduced-motion: no-preference)');
-const revealedProjects = new Set();
-const markRevealed = node => {
-  if (node.dataset.revealProject) revealedProjects.add(node.dataset.revealProject);
-};
-const revealObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
-  for (const {target, isIntersecting} of entries) {
-    if (!isIntersecting || !target.isConnected) continue;
-    revealObserver.unobserve(target);
-    markRevealed(target);
-    target.classList.remove('scroll-reveal-pending');
-    if (revealMotion.matches && !target.matches(':focus-within')) {
-      target.classList.add('scroll-reveal');
-      const clear = () => target.classList.remove('scroll-reveal');
-      target.addEventListener('animationend', clear, {once:true});
-      target.addEventListener('animationcancel', clear, {once:true});
-    }
-  }
-}) : null;
-function watchReveal(node) {
-  if (!revealObserver || revealedProjects.has(node.dataset.revealProject)) return;
-  if (node.getBoundingClientRect().top < document.documentElement.clientHeight) markRevealed(node);
-  else {
-    node.classList.add('scroll-reveal-pending');
-    revealObserver.observe(node);
-  }
-}
-document.querySelectorAll('#catalog .section-head, #about').forEach(watchReveal);
+let filter = 'All';
 
-function art(project) {
-  const game = project.category === gamesCategory;
-  const panel = el('div', '', `art ${project.theme}${game ? ' game-art' : ''}`);
-  const mark = el('span', game ? (project.theme === 'afterhours' ? '▥' : '✿') : {orchard:'✿',afterhours:'◉',fieldnotes:'✷',monochrome:'✳'}[project.theme], 'art-mark');
-  mark.setAttribute('aria-hidden', 'true');
-  panel.append(mark, el('span', project.title, 'art-name'), el('span', game ? 'Stardew Valley' : project.category, 'art-label'));
-  if (project.cover) {
-    const image = el('img'); image.alt = `${project.title} cover`; image.loading = 'lazy';
-    image.addEventListener('error', () => image.remove()); image.src = project.cover; panel.append(image);
-  }
-  return panel;
+// Hero: every turn of the wheel answers a different request.
+const ASKS = ['Something new?', 'A website?', 'A game mod?', 'A case study?'];
+let ask = 0;
+const heroWheel = mountWheel($('hero-wheel'));
+function adapt() {
+  ask = (ask + 1) % ASKS.length; $('ask').textContent = ASKS[ask];
+  if (motionOk) $('ask').animate([{opacity:0, filter:'blur(14px)'}, {opacity:1, filter:'blur(0)'}], {duration:600, easing:'ease-out'});
+  heroWheel.turn(1);
+}
+$('turn').onclick = $('hero-wheel').onclick = adapt;
+heroWheel.turn(1);
+
+function row(p) {
+  const item = el('article', '', 'row'), title = el('h3'), text = el('div', '', 'row-text'), summary = el('p', p.summary);
+  title.append(projectLink(p)); title.className = summary.className = 'reveal';
+  const more = el('span', 'View project', 'more'); more.setAttribute('aria-hidden', 'true'); // the title link covers the row
+  text.append(title, summary);
+  if (p.link) text.append(el('span', p.link.startsWith('https://github.com/') ? 'Source on GitHub' : 'Live website', 'chip'));
+  text.append(more);
+  item.append(el('p', labelOf(p), 'group'), text, art(p));
+  return item;
 }
 function render() {
-  const gamesMode = category === gamesCategory;
-  $('catalog').classList.toggle('is-games-mod', gamesMode);
-  const query = $('search').value.trim().toLowerCase();
-  const results = projects.filter(p => (!category || p.category === category) && (!savedOnly || saved.has(p.id)) && `${p.title} ${p.summary} ${p.category}`.toLowerCase().includes(query));
-  $('shortlist').setAttribute('aria-pressed', savedOnly);
-  $('saved-count').textContent = projects.filter(p => saved.has(p.id)).length;
-  $('count').textContent = ready ? `${results.length} ${results.length === 1 ? 'LISTING' : 'LISTINGS'}` : loadError ? 'UNAVAILABLE' : 'Loading listings…';
-  $('empty').hidden = !loadError && (!ready || !!results.length);
-  $('empty').textContent = loadError ? 'The catalog couldn’t load. Refresh to try again.' : savedOnly ? 'No saved listings match. Try clearing the filters or saving a project.' : 'Nothing on this shelf. Try another search or category.';
-  $('filters').replaceChildren(...['', ...new Set(projects.map(p => p.category))].map(name => {
-    const button = el('button', name || 'All work', `pill${category === name ? ' active' : ''}`);
-    if (name === gamesCategory) button.classList.add('games-filter');
-    button.setAttribute('aria-pressed', category === name);
-    button.onclick = () => { category = name; render(); [...$('filters').children].find(b => b.textContent === button.textContent)?.focus(); };
+  const groups = ['All', ...WORK_GROUPS].filter(g => g === 'All' || projects.some(p => groupOf(p) === g));
+  $('filters').hidden = groups.length < 3; // one category needs no filter
+  $('filters').replaceChildren(...groups.map(g => {
+    const button = el('button', g); button.type = 'button'; button.setAttribute('aria-pressed', g === filter);
+    button.onclick = () => { filter = g; render(); [...$('filters').children].find(b => b.textContent === g).focus(); };
     return button;
   }));
-  const grid = $('grid');
-  for (const card of grid.children) revealObserver?.unobserve(card);
-  grid.replaceChildren(...results.map(p => {
-    const card = el('article', '', 'card'); const link = el('a', '', 'listing');
-    card.dataset.revealProject = p.id;
-    link.href = `/projects/${p.id}`;
-    link.addEventListener('click', e => { if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); history.pushState({marketProject:true}, '', link.href); showProject(); });
-    const text = el('div', '', 'card-text');
-    text.append(el('p', p.category + (p.featured ? ' / FEATURED' : ''), 'label'), el('h3', p.title), el('p', p.summary, 'summary'), el('span', 'View listing ↗', 'view'));
-    link.append(art(p), text);
-    const heart = el('button', saved.has(p.id) ? '♥' : '♡', 'heart');
-    heart.dataset.save = p.id; heart.setAttribute('aria-label', `Shortlist ${p.title}`); heart.setAttribute('aria-pressed', saved.has(p.id));
-    heart.onclick = () => {
-      if (saved.has(p.id)) saved.delete(p.id); else saved.add(p.id);
-      try { localStorage.setItem('market-shortlist', JSON.stringify([...saved])); } catch {}
-      render(); ($('grid').querySelector(`[data-save="${p.id}"]`) || $('shortlist')).focus();
-    };
-    card.append(link, heart); return card;
+  $('rows').replaceChildren(...projects.filter(p => filter === 'All' || groupOf(p) === filter).map(row));
+  $('rows').querySelectorAll('.reveal').forEach(reveal);
+  $('status').hidden = projects.length > 0;
+  $('status').textContent = loadError ? 'The projects couldn’t load. Refresh to try again.' : 'No projects published yet.';
+}
+// Everything outside the main list that is built from the same projects.
+function renderExtras() {
+  $('index').replaceChildren(...projects.map(p => {
+    const item = el('li'); item.append(projectLink(p), el('span', labelOf(p)));
+    item.addEventListener('pointermove', e => {
+      if (!p.cover || e.pointerType !== 'mouse') return;
+      if ($('peek').getAttribute('src') !== p.cover) $('peek').src = p.cover;
+      $('peek').hidden = false; $('peek').style.translate = `${e.clientX + 24}px ${e.clientY - 60}px`;
+    });
+    item.addEventListener('pointerleave', () => { $('peek').hidden = true; });
+    return item;
   }));
-  for (const card of grid.children) watchReveal(card);
-}
-function showProject() {
-  const id = location.pathname.match(/^\/projects\/(\d+)$/)?.[1];
-  if (!id) { if ($('detail').open) $('detail').close(); return; }
-  const project = projects.find(p => p.id === Number(id));
-  $('detail-art').replaceChildren(...(project ? [art(project)] : []));
-  $('detail-category').textContent = project?.category || 'WORK MARKET';
-  $('detail-title').textContent = project?.title || (loadError ? 'Catalog unavailable' : 'Listing not found');
-  $('detail-summary').textContent = project?.summary || '';
-  $('detail-description').textContent = project?.description || '';
-  $('detail-link').hidden = !project?.link;
-  $('detail-link').textContent = project?.category === gamesCategory && project.link.startsWith('https://github.com/') ? 'View on GitHub ↗' : 'Visit project ↗';
-  if (project?.link) $('detail-link').href = project.link; else $('detail-link').removeAttribute('href');
-  if (!$('detail').open) $('detail').showModal();
-}
-function closeProject() {
-  if (history.state?.marketProject) history.back(); else { history.replaceState(null, '', '/'); showProject(); }
-}
-$('close-detail').onclick = closeProject;
-$('detail').addEventListener('cancel', e => { e.preventDefault(); closeProject(); });
-addEventListener('popstate', showProject);
-$('search').addEventListener('input', render);
-$('shortlist').onclick = () => { savedOnly = !savedOnly; if (savedOnly) { category = ''; $('search').value = ''; location.hash = 'catalog'; } render(); };
-const catVideo = $('cat-pop'), replayCat = $('replay-cat');
-if (catVideo && replayCat && catVideo.canPlayType('video/webm; codecs="vp9"')) {
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const updateCatControl = () => {
-    replayCat.textContent = catVideo.ended ? '↻ Replay' : catVideo.paused ? '▷ Play' : 'Ⅱ Pause';
-    replayCat.setAttribute('aria-label', `${catVideo.ended ? 'Replay' : catVideo.paused ? 'Play' : 'Pause'} cat animation`);
+  $('floats').replaceChildren(...projects.filter(p => p.cover).slice(0, 4).map(art));
+
+  let at = 0;
+  const slides = projects.filter(p => p.description || p.summary).sort((a, b) => !a.description - !b.description); // fuller write-ups first
+  $('details').hidden = !slides.length;
+  const show = step => {
+    at = (at + step + slides.length) % slides.length;
+    const p = slides[at];
+    // Only the first two sentences; the popup has the rest.
+    $('slide-text').textContent = (p.description || p.summary).match(/.+?(?:[.!?](?=\s)|$)/gs).slice(0, 2).join('');
+    $('slide-title').replaceChildren(projectLink(p)); $('slide-group').textContent = labelOf(p);
+    $('slide-dots').replaceChildren(...slides.map((_, i) => el('i', '', i === at ? 'on' : '')));
+    if (step && motionOk) $('slide').animate([{opacity:0, filter:'blur(10px)', translate:`${step * 30}px 0`}, {opacity:1, filter:'blur(0)', translate:'0 0'}], {duration:500, easing:'ease-out'});
   };
-  const showStaticCat = () => { catVideo.pause(); catVideo.hidden = true; updateCatControl(); };
-  const playCat = async () => {
-
-    if (!catVideo.hasAttribute('src')) catVideo.src = catVideo.dataset.src;
-    if (catVideo.ended) catVideo.currentTime = 0;
-    try {
-      await catVideo.play();
-      if (!catVideo.paused) catVideo.hidden = false;
-    } catch { showStaticCat(); }
-  };
-  for (const event of ['playing', 'pause', 'ended']) catVideo.addEventListener(event, updateCatControl);
-  catVideo.addEventListener('error', showStaticCat);
-  reducedMotion.addEventListener('change', e => {
-
-    if (e.matches) showStaticCat();
-  });
-  updateCatControl();
-  replayCat.hidden = false;
-  replayCat.addEventListener('click', () => {
-    if (catVideo.paused) playCat(); else catVideo.pause();
-  });
-  if (!reducedMotion.matches) playCat();
+  if (slides.length) show(0);
+  $('slide-prev').onclick = () => show(-1); $('slide-next').onclick = () => show(1);
 }
-
-fetch('/api/projects').then(r => { if (!r.ok) throw Error(); return r.json(); }).then(data => { projects = data; ready = true; }).catch(() => { loadError = true; }).finally(() => { render(); showProject(); });
+// The projects arrive after the browser has placed the page, so hold the position and then redo any #link.
+const root = document.documentElement;
+root.style.overflowAnchor = 'none';
+const linked = performance.getEntriesByType('navigation')[0]?.type === 'navigate' && location.hash && $(location.hash.slice(1));
+loaded.then(() => { render(); renderExtras(); if (linked) linked.scrollIntoView(); root.style.overflowAnchor = ''; showProject(); });

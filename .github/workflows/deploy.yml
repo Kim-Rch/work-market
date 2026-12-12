@@ -22,7 +22,7 @@ jobs:
           python-version: '3.13'
       - run: python -m pip install -r requirements-production.txt
       - run: python -m unittest -v
-      - run: node --check shop.js && node --check studio.js
+      - run: node --check shop.js && node --check studio.js && node --check wheel.js && node --check motion.js && node --check works.js && node --check catalog.js && node --check gallery.js
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -56,8 +56,9 @@ jobs:
           trap 'rm -rf -- "$dir"' EXIT
           printf '%s\n' "$DEPLOY_KEY" > "$dir/key"
           printf '%s\n' "$KNOWN_HOSTS" > "$dir/known_hosts"
-          tar -cf - market.py production.py style.css market-drawn.css shop.js \
-            studio.html studio.js templates/studio_login.html cat-pop.webm index.html |
+          tar -cf - market.py production.py style.css site.css shop.js wheel.js motion.js works.js catalog.js gallery.js gallery.html \
+            studio.html studio.js templates/studio_login.html index.html \
+            source-serif.woff2 manrope.woff2 |
             ssh -T -i "$dir/key" -o IdentitiesOnly=yes -o BatchMode=yes \
               -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/known_hosts" \
               -o ConnectTimeout=15 -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" deploy-work-market
